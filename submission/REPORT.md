@@ -1,8 +1,8 @@
 # Báo cáo Lab 21: tra giao dịch tương tự trong luồng phê duyệt thẻ
 
-Họ tên: _(điền)_ · MSSV: _(điền)_ · Mã học viên (`--team`): _(điền)_
+Họ tên: vũ văn hảo · MSSV: 2A202603419 · Mã học viên (`--team`): _(điền)_
 
-Máy đo: CPU _(điền)_, số lõi _(điền)_ (d21lab-pg ghim 4 lõi, theo `results/ramp.csv`), RAM _(điền)_, hệ điều hành _(điền; có dấu hiệu là Windows vì ghi chú warmup 3 s khi spawn)_, compose dùng (`compose.yaml` hay thêm `compose.small.yaml`): _(điền)_
+Máy đo: CPU 13th Gen Intel Core i7-13700H, số lõi 	14 lõi vật lý, 20 luồng (d21lab-pg ghim 4 lõi)(d21lab-pg ghim 4 lõi, theo `results/ramp.csv`), RAM 31,7 GB, hệ điều hànhWindows 11 Home, compose dùng (`compose.yaml` hay thêm `compose.small.yaml`): compose.yaml
 
 Quy ước: mọi con số phải có trong `results/`. Ghi đường dẫn tệp và dòng (hoặc tham số) sau mỗi số. Số có ký hiệu **(tính)** là số tự tính từ số đo. 3–5 trang, memo Phần E tối đa 1 trang.
 
@@ -66,10 +66,10 @@ Ngưỡng bắt buộc dùng ANN: nếu giữ p99 ≤ 25 ms, exact search chỉ 
 
 | engine | `--opt` | build (s) | dung lượng (MB) | RAM (MB) | `--set` rẻ nhất đạt recall ≥ 0,90 | recall | QPS |
 |---|---|---:|---:|---:|---|---:|---:|
-| pg-hnsw (float32, HNSW) | _(điền tham số m/ef_c từ sweep.csv)_ | 105,3 | 371,1 | 876,3 | `ef_search=20` (p99 = 13,35 ms, **errors=8**) | 0,905 | 1264,8 |
-| pg-hnsw, điểm errors=0 gần nhất | như trên | 105,3 | 371,1 | 876,3 | `ef_search=80` (p99 = 24,82 ms) | 0,9773 | 819,4 |
-| pg-vchordrq (IVF + RaBitQ) | _(điền)_ | 11,8 | 394,4 | 870,9 | `probes=10` (p99 = 22,34 ms, **errors=8**) | 0,9028 | 827,4 |
-| qd-int8 (Qdrant, lượng tử hoá int8) | _(điền)_ | 10,3 (+ load 25,2) | 1082,0 (đĩa) | 606,1 | `ef=32` (p99 = 5,68–6,42 ms, errors=0) | 0,9037 | 2443,1 / 2420,6 / 2778,6 |
+| pg-hnsw (float32, HNSW) | mặc định | 105,3 | 371,1 | 876,3 | `ef_search=20` (p99 = 13,35 ms, **errors=8**) | 0,905 | 1264,8 |
+| pg-hnsw, điểm errors=0 gần nhất | giư nguyên  | 105,3 | 371,1 | 876,3 | `ef_search=80` (p99 = 24,82 ms) | 0,9773 | 819,4 |
+| pg-vchordrq (IVF + RaBitQ) | mặc định | 11,8 | 394,4 | 870,9 | `probes=10` (p99 = 22,34 ms, **errors=8**) | 0,9028 | 827,4 |
+| qd-int8 (Qdrant, lượng tử hoá int8) | mặc định | 10,3 (+ load 25,2) | 1082,0 (đĩa) | 606,1 | `ef=32` (p99 = 5,68–6,42 ms, errors=0) | 0,9037 | 2443,1 / 2420,6 / 2778,6 |
 
 Hai điểm `ef_search=20` (pg-hnsw) và `probes=10` (pg-vchordrq) có errors = 8 (lỗi warmup), nên đã nêu thêm điểm errors = 0 gần nhất của pg-hnsw (`ef_search=80`).
 
@@ -85,14 +85,13 @@ Vì sao qd-int8 tốn ít RAM (606,1 MB) hơn pg-hnsw (876,3 MB) dù đĩa tới
 
 | index | tham số | recall@k | fill | catch@1% | AUC | p99 (ms) |
 |---|---|---:|---:|---:|---|---|
-| exact (`none`) | dòng 2 | 1,0 | _(xem tệp)_ | 0,8915 | 0,9796 | 36,397 |
-| hnsw m=16, ef_c=64 | `ef_search=5` | 0,4747 / 0,4768 | **0,5006 / 0,5004** | 0,8681 / 0,8796 | _(xem tệp)_ | _(xem tệp)_ |
-| hnsw m=16, ef_c=64 | `ef_search=10..100` | 0,9396..0,9600 / 0,9561..0,9817 | 1,0 | 0,8648..0,8787 / 0,8836..0,8931 | _(xem tệp)_ | ef=40: 4,83–5,80 |
-| hnsw m=4, ef_c=16 | `ef_search=5` | 0,4353 / 0,4475 | **0,5006 / 0,5004** | 0,8323 / 0,8208 | _(xem tệp)_ | _(xem tệp)_ |
-| hnsw m=4, ef_c=16 | `ef_search=10..40` | 0,8343..0,8647 / 0,8439..0,8743 | _(xem tệp)_ | 0,8350..0,8601 / 0,8246..0,8500 | _(xem tệp)_ | _(xem tệp)_ |
-| ivfflat lists=265 | `probes=1` | 0,8761 | 0,9995 | 0,8902 | _(xem tệp)_ | _(xem tệp)_ |
-| ivfflat lists=265 | `probes=2..32` | 0,9788..1,0 | _(xem tệp)_ | 0,8902..0,8915 | _(xem tệp)_ | probes=2: 5,96 |
-
+| exact (`none`) | dòng 2 | 1,0 | 1,0 | 0,8915 | 0,9796 | 36,397 |
+| hnsw m=16, ef_c=64 | `ef_search=5` | 0,4747 / 0,4768 | **0,5006 / 0,5004** | 0,8681 / 0,8796 | 0,9582 / 0,9641 | 20,36 / 12,16 |
+| hnsw m=16, ef_c=64 | `ef_search=10..100` | 0,9396..0,9600 / 0,9561..0,9817 | 1,0 | 0,8648..0,8787 / 0,8836..0,8931 | 0,9714..0,9771 / 0,9773..0,9796 | ef=40: 4,83–5,80 |
+| hnsw m=4, ef_c=16 | `ef_search=5` | 0,4353 / 0,4475 | **0,5006 / 0,5004** | 0,8323 / 0,8208 | 0,9551 / 0,9408 | 5,16 / 9,27 |
+| hnsw m=4, ef_c=16 | `ef_search=10..40` | 0,8343..0,8647 / 0,8439..0,8743 | 1,0 | 0,8350..0,8601 / 0,8246..0,8500 | 0,9702..0,9752 / 0,9522..0,9599 | 4,93..6,47 / 7,84..8,68 |
+| ivfflat lists=265 | `probes=1` | 0,8761 | 0,9995 | 0,8902 | 0,9782 | 4,61 |
+| ivfflat lists=265 | `probes=2..32` | 0,9788..1,0 | 1,0 | 0,8902..0,8915 | 0,9796 | probes=2: 5,96 |
 - **B3a.** Ở `ef_search=5` với k = 10, fill chỉ ≈ 0,50 (0,5006 / 0,5004). `ef_search` của pgvector HNSW là kích thước hàng đợi ứng viên, nên khi `ef_search` < k chỉ trả về được tối đa `ef_search` hàng, tức 5/10 = 0,5 **(tính)**. **Không có exception**: truy vấn SQL chạy bình thường và trả ít hàng hơn `LIMIT`, một lỗi âm thầm. Metric production để bắt: tỉ lệ response có số hàng < k, fill trung bình theo giờ/chi nhánh, tỉ lệ response rỗng, kèm alert nếu fill < 1 (và một kiểm tra cấu hình `ef_search ≥ k` khi deploy).
 - **B3b.** (i) Ở m=16, hạ `ef_search` từ 40 xuống 5: recall tụt từ ~0,95–0,97 xuống ~0,47–0,48 (giảm gần một nửa, ~0,48–0,50). Nhưng catch@1% gần như không đổi: 0,8681 (so với dải 0,8648..0,8787) ở lần 1 và 0,8796 (so với dải 0,8836..0,8931) ở lần 2, tức tụt nhiều nhất ~0,014 (~1,6%) **(tính)**. Lý do: điểm gian lận được tính từ các láng giềng gần nhất; 5 láng giềng gần nhất đã mang gần hết tín hiệu, 5 hàng xóm xa hơn bị mất đóng góp rất ít cho thứ tự xếp hạng, mà catch@FPR chỉ phụ thuộc thứ tự xếp hạng quanh ngưỡng FPR 1%, không phụ thuộc việc đủ k hàng xóm.
   (ii) Ở m=4 đồ thị thưa nên đường đi trên đồ thị dễ kẹt ở cực tiểu địa phương, tìm sai láng giềng chứ không chỉ thiếu láng giềng: recall tụt còn 0,834–0,874 (so với ~0,94–0,98 ở m=16), catch@1% còn 0,8246–0,8601 so với 0,8648–0,8931, tụt ~0,02–0,05 **(tính từ trung điểm các dải)**. Nhiễu giữa hai lần build ngẫu nhiên của cùng một cấu hình khoảng ~0,01–0,02 (ví dụ m=16: 0,8787 so với 0,8931 và 0,8648 so với 0,8836), nên chênh lệch m=16 so với m=4 **vượt nhiễu nhưng chỉ khoảng 1,5–3 lần**, không quá lớn. Kết luận: nên đặt SLO trên **cả hai**: catch@FPR là chỉ số nghiệp vụ chính (recall một mình sẽ báo động giả với ef=5), còn recall và fill là chỉ số cảnh báo sớm lỗi truy xuất (đồ thị kẹt, fill < 1, lọc nhánh) mà catch có thể che đi, vì tỉ lệ gian lận rất thấp nên catch@FPR khá nhiễu.
@@ -162,32 +161,154 @@ Bảng Phần C (`results/branch.csv`, k = 10, ef = 40, mọi chế độ `forei
 
 ## Phần D: cuộc đua giờ cao điểm
 
-_(Chưa chạy. Cần tự chọn cấu hình, chạy `churn` rồi `race` tối đa 3 lượt với `--team <MSSV>`, sau đó điền số thật; kiểm `insert_lag.p99_s ≤ 2.0`, `ghost_hits == 0`, `errors == 0`, `write_ratio ≥ 0.95` và 6 điều kiện SLO.)_
 
-Dòng leaderboard tốt nhất (`results/leaderboard.csv`) và `results/race-*.json` tương ứng: _(điền)_
+Dòng leaderboard tốt nhất (`results/leaderboard.csv`) và `results/race-*.json` tương ứng: `results/race-hv2A202603419-qd-int8-20261207-214449.json`; `qd-int8`, `ef=64`; QPS 4019,9; p99 7,9 ms; recall 0,9504; ghost hits 0; `slo_met = True`
 
-`insert_lag_p99_s`: _(điền)_ · `erasure_lag_p99_s`: _(điền)_ · `write_ratio`: _(điền)_
+`insert_lag_p99_s`:	0,107 (giây) · `erasure_lag_p99_s`:	0,124 (giây)· `write_ratio`: 0,996
+
 
 Năm câu giải thích, mỗi câu dẫn số đo Phần A–C:
-1. _(điền)_
-2. _(điền)_
-3. _(điền)_
-4. _(điền)_
-5. _(điền)_
+1.Vì sao chọn qd-int8?
+
+a) Tỉ lệ QPS (tính từ khoảng 2420,6–2778,6 của qd-int8):
+
+So với pg-hnsw (1264,8): 2420,6/1264,8 ≈ 1,91× đến 2778,6/1264,8 ≈ 2,20×, tức khoảng 1,9–2,2 lần.
+So với pg-vchordrq (827,4): 2420,6/827,4 ≈ 2,93× đến 2778,6/827,4 ≈ 3,36×, tức khoảng 2,9–3,4 lần.
+
+Ngoài QPS, qd-int8 còn có p99 thấp hơn (5,68–6,42 ms so với 13,35 và 22,34 ms) và dùng ít core hơn (≈1,9 so với 3,15 và 3,44).
+
+b) Có, lớn hơn nhiều. Dao động 14,05% nghĩa là chạy lại có thể lệch cỡ đó. Kịch bản bất lợi nhất là qd-int8 ở mức thấp nhất (2420,6) còn pg-hnsw ở mức cao nhất: 1264,8 × 1,1405 ≈ 1442,5, vẫn thấp hơn 2420,6 gần 1000 QPS. Chênh lệch tối thiểu là +91%, gấp hơn 6 lần mức nhiễu 14%. Thứ hạng vì thế không bị đảo bởi nhiễu đo.
+
+c) Lợi ích của int8:
+
+Mỗi chiều chỉ 1 byte thay vì 4 byte, nên vector nhỏ hơn khoảng 4 lần. Duyệt HNSW chủ yếu bị giới hạn bởi băng thông bộ nhớ, nên đọc ít byte hơn là nhanh hơn. Dữ liệu cũng dễ nằm trong cache và RAM hơn.
+Một thanh ghi SIMD chứa nhiều phần tử int8 hơn float32 (ví dụ 32 so với 8 trên 256-bit), và CPU có lệnh tích vô hướng số nguyên chuyên dụng. Mỗi lệnh vì thế xử lý được nhiều chiều hơn.
+Cái giá là sai số lượng tử hoá, có thể làm recall giảm nhẹ. Đó là lý do phải chọn ef đủ cao ở
+2. Vì sao ef=64?
+
+a) Khoảng cách tới ngưỡng 0,90:
+
+ef	recall	so với 0,90
+16	0,8541	−0,0459 (dưới ngưỡng)
+32	0,9037	+0,0037
+64	0,9513	+0,0513
+128	0,9741	+0,0741
+
+Race đạt 0,9504, lệch sweep chỉ 0,0009, nên ef=64 tái lập tốt.
+
+b) ef=32 chỉ hơn ngưỡng 0,0037 (0,37 điểm phần trăm). Đổi máy, số luồng, thứ tự chèn (đồ thị HNSW có yếu tố ngẫu nhiên) hay bộ truy vấn đều có thể làm recall nhích vài phần nghìn, và có thể rơi xuống dưới 0,90. Giảng viên chạy lại mà tụt dưới ngưỡng thì cấu hình bị coi là không đạt. ef=64 có biên 0,0513, đủ an toàn mà chưa quá tốn.
+
+c) Tăng ef lên 128:
+
+Được: recall tăng thêm 0,0228 (0,9513 → 0,9741).
+Tốn: mỗi truy vấn duyệt nhiều nút hơn, nên latency/p99 tăng, QPS giảm và tốn CPU hơn. Nếu sweep.csv có QPS ở ef=128, bạn nên trích số đó để làm rõ.
+Lợi ích giảm dần: ef gấp đôi chỉ thêm 0,0228, trong khi ngưỡng đã vượt từ lâu.
+3. p99 khi tải cao
+
+a) server_cores 3,83/4 nghĩa là CPU dùng khoảng 96%. Không còn core rảnh, nên request mới phải xếp hàng (hàng đợi của thread pool hay run queue) chờ tới lượt, cộng thêm chi phí chuyển ngữ cảnh. Thời gian chờ này nằm ngoài thời gian xử lý thật.
+
+b) Khi CPU gần 100%, thời gian chờ tăng phi tuyến. Một số request may mắn được xử lý ngay, một số phải chờ lâu. Mean bị các request nhanh kéo xuống, còn p99 đo đúng phần đuôi bị xếp hàng, nên p99 phình ra nhiều hơn mean rất nhiều.
+
+c) Có thể kết luận:
+
+Trong các lần chạy này, pg-hnsw ở conc 16 bị bão hoà CPU (3,83/4) và p99 là 28,78 ms. qd-int8 ở conc 16 có p99 7,9 ms, thấp hơn khoảng 3,6 lần.
+Nhất quán với Câu 1: qd-int8 cần ít core hơn nên khó bão hoà hơn. Đây là giả thuyết hợp lý, chưa phải chứng minh.
+
+Không thể kết luận:
+
+Rằng qd-int8 "nhanh hơn 3,6 lần" một cách nhân quả. Hai số khác engine, chế độ nguồn và có ghi hay không, nên chênh lệch có thể do các yếu tố này chứ không chỉ do engine.
+Rằng nguyên nhân p99 cao của pg-hnsw chỉ là CPU bão hoà.
+Rằng qd-int8 cũng không bão hoà ở conc 16, vì bạn chưa đưa server_cores của nó.
+4. Độ tươi và xoá
+
+a) Ca gian lận có tính thời gian thực. Nếu giao dịch hay mẫu gian lận vừa phát hiện chưa tìm được ngay, kẻ gian có thể lặp lại giao dịch trong khoảng trễ đó và hệ thống không chặn được. Insert lag 0,107 s thấp hơn ngưỡng 2 s khoảng 18–19 lần, đạt yêu cầu.
+
+b) Với wait=True, lời gọi chỉ trả về sau khi thao tác đã được áp dụng (ghi vào WAL và cập nhật segment/index), nên truy vấn ngay sau đó sẽ thấy kết quả mới. Nếu không có wait=True thì lời gọi chỉ báo "đã nhận", chưa chắc đã thấy được.
+
+c) Không. Ghost hits = 0 chỉ chứng minh điểm đã bị xoá không còn được trả về khi tìm kiếm. Trong các hệ vector như Qdrant, xoá thường là đánh dấu xoá, còn dữ liệu vật lý chỉ biến mất khi optimizer dọn hoặc gộp segment. Bản sao còn có thể nằm trong WAL, snapshot và backup. Nếu yêu cầu pháp lý là xoá hẳn khỏi đĩa, phải kiểm chứng thêm việc compaction và xử lý backup. Erasure lag 0,124 s chỉ đo thời gian biến mất khỏi kết quả tìm kiếm.
+
+Về write_ratio 0,996: tôi không chắc định nghĩa. Nếu là tỉ lệ ghi thành công thì còn 0,4% thao tác không thành công, bạn cần đối chiếu định nghĩa trong báo cáo.
+5. Cái giá của lựa chọn
+
+a) Vì Qdrant không có RLS, lớp ứng dụng/dịch vụ phía trước (code truy vấn, API gateway hay middleware) phải tự gắn điều kiện chi nhánh vào mọi truy vấn. Kết quả chi nhánh 18 (recall 1,0, p99 6,07 ms) cho thấy lọc theo chi nhánh chạy đúng và nhanh, nhưng trách nhiệm đảm bảo thuộc về đội phát triển, kiểm thử và review, không phải CSDL.
+
+b) Nếu lớp đó lỗi hoặc cấu hình sai, hậu quả là rò dữ liệu liên chi nhánh. Thí nghiệm leak-*.json ghi nhận view cấu hình sai làm lộ 178.136 dòng. Với ngân hàng, đó là sự cố bảo mật dữ liệu khách hàng: phải báo cáo và xử lý, có rủi ro vi phạm quy định bảo vệ dữ liệu cá nhân, thiệt hại uy tín và có thể bị phạt.
+
+c) Thêm một hệ thống nghĩa là thêm công việc vận hành và tuân thủ:
+
+Backup/khôi phục thảm hoạ, giám sát, vá lỗi, nâng cấp.
+Phân quyền, mã hoá, nhật ký kiểm toán cho hệ mới.
+Giữ dữ liệu đồng bộ với nguồn gốc (Postgres), nhất là xoá và thu hồi dữ liệu phải lan sang cả hai nơi.
+Kiểm thử rò rỉ định kỳ cho lớp lọc chi nhánh.
+Đánh giá rủi ro, đào tạo nhân sự cho công nghệ mới.
+Chi phí tài nguyên: RAM 606,1 MB và đĩa 1082 MB (≈1,8 lần RAM, theo state.json). Con số này nhỏ, nên cái giá chính là công vận hành và rủi ro bảo mật, không phải phần cứng.
 
 ## Phần E: memo kiến trúc cho hội đồng rủi ro (tối đa 1 trang)
 
 _(Chưa làm. Cần LEGAL_NOTES.md, LAB.md mục 9 và số đo Phần D để trích dẫn điều khoản chính xác.)_
 
-Lựa chọn (pgvector trong Postgres sẵn có / Qdrant tách riêng / kết hợp): _(điền)_
+Lựa chọn (pgvector trong Postgres sẵn có / Qdrant tách riêng / kết hợp): \pgvector (Postgres + RLS, HNSW, iterative scan)
 
-1. **Số đo** (p99, QPS tại recall ≥ 0,90, catch@1% ở cấu hình chọn, fill ở chi nhánh 1%): _(điền)_
-2. **Cô lập chi nhánh** (cơ chế, đường rò đã kiểm thử, rủi ro còn lại): _(điền)_
-3. **Dữ liệu nhạy cảm và quyền xoá** (dẫn đúng điều, khoản; cơ chế xoá theo `customer_id`; `erasure_lag_p99_s` so với thời hạn; VACUUM và optimizer; khi nào được giữ lại hồ sơ và vector nằm ở đâu): _(điền)_
-4. **Vận hành theo TT 09/2020** (cấp độ hệ thống, loại thông tin và mã hoá khi lưu, sao lưu và khôi phục, log, tài khoản dịch vụ; thêm một hệ thống thì phải làm thêm gì): _(điền)_
-5. **Rollback** (cách quay lại và thời gian): _(điền)_
-6. **Giới hạn của bằng chứng**: _(điền)_
+1. **Số đo** (p99, QPS tại recall ≥ 0,90, catch@1% ở cấu hình chọn, fill ở chi nhánh 1%): 1. Số đo
+Race (qd-int8 ef=64): p99 7,9 ms, 4019,9 QPS, recall 0,9504. pg-hnsw ef=20: 1264,8 QPS, recall 0,905.
+So sánh QPS: race (4019,9) gấp khoảng 3,2 lần pg-hnsw. Tuy vậy, chế độ nguồn khác nhau giữa các lượt đo, nên tôi dùng sweep làm số chính: qd-int8 gấp 1,9–2,2 lần. Cả hai mức đều lớn hơn dao động 14,05%.
+Biên recall của pg-hnsw mỏng: 0,905 chỉ hơn ngưỡng 0,90 khoảng 0,005. Nếu chạy lại trên máy khác thì có thể tụt dưới ngưỡng, nên cần tăng ef hoặc kiểm lại trước khi triển khai.
+Fill chi nhánh 1%: post-filter chỉ đạt recall 0,044, iterative đạt 1,0. Vì vậy phải bật iterative scan khi lọc chi nhánh.
+Lưu ý bắt buộc: catch@1% (0,8915 exact) đo trên PaySim bằng pgvector, không phải trên cấu hình Qdrant. Con số này không áp dụng cho Qdrant.
+2. **Cô lập chi nhánh** (cơ chế, đường rò đã kiểm thử, rủi ro còn lại):Ai ép điều kiện: RLS trong cơ sở dữ liệu, đặt điều kiện chi nhánh bằng SET LOCAL theo từng giao dịch, không giao cho lớp ứng dụng. Lý do là RLS chặn ngay tại nơi dữ liệu nằm, nên một truy vấn viết sai cũng không lấy được dòng của chi nhánh khác.
+
+Các đường rò đã thử (leak-20261207-174346.json): Cách đúng là RLS với SET LOCAL cho 0 dòng của chi nhánh khác. Nếu quên đặt chi nhánh thì kết quả trả về rỗng, tức là lỗi theo hướng an toàn. Ngược lại, có ba đường rò rõ rệt. Thứ nhất, SET ở mức session trên connection pool làm lộ 17.605 dòng, vì giá trị chi nhánh của một phiên bị phiên khác dùng lại. Thứ hai, view chạy bằng quyền superuser làm lộ 178.136 dòng, và role có BYPASSRLS cũng lộ đúng 178.136 dòng, vì cả hai bỏ qua RLS. Thứ ba, hàm SECURITY DEFINER lộ dữ liệu ở 8 trên 10 lần thử, vì hàm chạy bằng quyền của người tạo thay vì người gọi. Hai biến thể an toàn là view đặt security_invoker=true và hàm SECURITY INVOKER, cả hai đều cho 0 dòng.
+
+Cách sửa: chỉ dùng SET LOCAL, không dùng SET mức session trên pool. View phải đặt security_invoker=true. Hàm dùng SECURITY INVOKER. Role của ứng dụng không phải superuser và không có BYPASSRLS.
+
+Rủi ro còn lại: Sau này có người tạo lại view, hàm hoặc role sai theo các kiểu trên, nên cần chạy kiểm tra rò định kỳ trong CI. Tài khoản quản trị vẫn thấy toàn bộ dữ liệu, nên phải giới hạn quyền và ghi log theo TT 09/2020, Điều 28 và 30. Ngoài ra lab chỉ thử các đường đã nêu, không đảm bảo đã bao quát mọi đường rò.
+
+Về Qdrant: khi có filter thì không có dòng nào của chi nhánh khác (foreign_rows = 0), với recall 0,9933, 1,0 và 1,0 ở ba chi nhánh. Tuy nhiên lab không thử trường hợp quên filter, nên tôi không có bằng chứng rằng Qdrant an toàn khi lớp ứng dụng lỗi. Đây cũng là một lý do nghiêng về pgvector.
+3. **Dữ liệu nhạy cảm và quyền xoá** (dẫn đúng điều, khoản; cơ chế xoá theo `customer_id`; `erasure_lag_p99_s` so với thời hạn; VACUUM và optimizer; khi nào được giữ lại hồ sơ và vector nằm ở đâu): Erasure lag 0,124 s so với thời hạn: Thời hạn phản hồi 2 ngày làm việc (tối thiểu 48 giờ, tức hơn 170.000 giây) lớn hơn 0,124 s cỡ một triệu lần. Con số đó chỉ cho thấy bản ghi biến khỏi kết quả tìm kiếm, chưa chứng minh xoá vật lý. Thời hạn pháp lý còn bao gồm khâu tiếp nhận, xác minh, xử lý bản sao và phản hồi.
+
+Dữ liệu còn nằm ở đâu sau khi xoá:
+
+Dòng chết trong bảng Postgres cho tới khi VACUUM, và các nút trong chỉ mục HNSW.
+WAL.
+Bản sao lưu và hệ dự phòng.
+Log (nếu có ghi nội dung truy vấn).
+Với Qdrant (nếu dùng): segment chưa được optimizer dọn, WAL và snapshot.
+
+Lab chưa kiểm chứng xoá vật lý. Bản sao lưu chỉ hết khi chu kỳ lưu giữ kết thúc, và cần ghi rõ điều đó trong quy trình.
+
+Trường hợp được giữ lại hồ sơ (lựa chọn của tôi): hồ sơ giao dịch mà pháp luật bắt buộc lưu giữ, và hồ sơ cần cho điều tra gian lận đang diễn ra. Khi giữ lại thì phải thông báo cho khách hàng theo Luật 91, Điều 14 khoản 5. Tôi chỉ dựa vào số điều bạn cung cấp, chưa đọc nội dung Điều 14 khoản 2 và Điều 19, bạn cần đối chiếu.
+
+Vector có giúp xác định khách hàng không? Có. Vector sinh ra từ đặc trưng giao dịch của một người và gắn với bản ghi qua khoá. Ngay cả khi chỉ có vector, các giao dịch gần như duy nhất của một người có thể bị đối chiếu lại với dữ liệu khác. Vì vậy phải coi vector là dữ liệu cá nhân và xoá cùng bản ghi gốc.
+4. **Vận hành theo TT 09/2020** (cấp độ hệ thống, loại thông tin và mã hoá khi lưu, sao lưu và khôi phục, log, tài khoản dịch vụ; thêm một hệ thống thì phải làm thêm gì):Phân loại: vector là thông tin cá nhân (Điều 4, vì sinh từ thông tin giao dịch) và đồng thời là thông tin bí mật (hạn chế tiếp cận theo quy định của ngân hàng). Do đó phải mã hoá hoặc bảo vệ khi lưu (Điều 8).
+
+Cấp độ: cấp 3. Lý do: phát hiện gian lận phục vụ khách hàng 24/7, không chấp nhận ngừng ngoài kế hoạch (Điều 5). Hệ nhiều thành phần lấy cấp cao nhất. Nếu hệ thống chứa dữ liệu từ 10 triệu khách trở lên thì phải nâng lên cấp 4. Tập 95.000 dòng của lab không cho biết điều này.
+
+Nếu thêm Qdrant thì phải làm thêm:
+
+Mã hoá khi lưu (Điều 8).
+Sao lưu tự động trong 24 giờ và thử khôi phục ít nhất mỗi năm (Điều 22).
+Log 3 tháng trực tuyến và 1 năm sao lưu (Điều 26).
+Tài khoản dịch vụ có người chịu trách nhiệm, phân quyền tối thiểu (Điều 28, 30).
+Hệ dự phòng thay được hệ chính trong 4 giờ (Điều 49–52).
+Phương án khôi phục cho thay đổi này (Điều 41).
+
+Với pgvector, phần lớn các việc trên đã nằm trong quy trình của Postgres hiện có.
+
+Tôi chưa kiểm tra các sửa đổi sau năm 2020 của Thông tư 09/2020.
+5. **Rollback** (cách quay lại và thời gian): Quay về cái gì, bằng cách nào: Quay về đường tìm kiếm hiện có trên Postgres (quét chính xác hoặc quy trình cũ), bằng một công tắc cấu hình (feature flag) để chuyển ngay mà không cần triển khai lại. Phương án này phải được diễn tập trước khi chạy thật, vì TT 09/2020 Điều 41 yêu cầu mỗi thay đổi phải có phương án khôi phục.
+
+Dữ liệu ghi trong lúc chạy hệ mới: Vì chọn pgvector, mọi thao tác thêm, sửa, xoá đều nằm sẵn trong Postgres, là nguồn dữ liệu gốc, nên khi rollback không cần đối soát hay phát lại gì. Nếu sau này dùng Qdrant thì phải ghi nhật ký thay đổi (outbox) để phát lại hoặc dựng lại chỉ mục, đặc biệt là các lệnh xoá, nếu không dữ liệu đã yêu cầu xoá có thể còn sót ở một trong hai hệ.
+
+Thời gian build đã đo (khoảng 95.000 dòng): pg-vchordrq mất 11,8 s. qd-int8 mất 25,2 s để nạp và 10,3 s để build. pg-hnsw mất 105,3 s, chậm nhất. Với rollback, thời gian dựng lại chỉ mục là yếu tố quan trọng, và đây là điểm bất lợi của pg-hnsw so với hai cấu hình còn lại.
+
+Quy mô ngân hàng thật: Ngân hàng thật lớn hơn nhiều so với 95.000 dòng, nên các con số trên không ngoại suy trực tiếp được. Chỉ để minh hoạ, nếu thời gian tăng tuyến tính thì 10 triệu dòng với pg-hnsw cần khoảng 3 giờ. Nhưng build HNSW thường tăng nhanh hơn tuyến tính và tốn nhiều RAM, nên đây chỉ là ước tính chứ không phải số đo. Cần chạy thử ở quy mô lớn hơn để biết thời gian dựng lại chỉ mục khi rollback, và để xác định hệ thống có thuộc cấp 4 (dữ liệu từ 10 triệu khách) hay không. Trong lúc chờ dựng lại, hệ thống phải có đường tìm kiếm dự phòng đủ dùng, để không phải ngừng dịch vụ ngoài kế hoạch.
+6. **Giới hạn của bằng chứng**: Chế độ nguồn khác nhau giữa các lượt đo. Đây là giới hạn nặng nhất vì QPS và p99 là cơ sở so sánh các engine. Sweep và race cho qd-int8 khác nhau (2420,6–2778,6 so với 4019,9). Chênh lệch giữa các engine nên đọc là xu hướng chứ chưa phải con số chính xác.
+Dữ liệu mô phỏng và quy mô nhỏ. PaySim với khoảng 95.000 dòng không phản ánh phân bố gian lận thật. Catch@1% đo trên pgvector, và hành vi ở quy mô ngân hàng chưa được kiểm chứng.
+Chưa kiểm chứng xoá vật lý. Erasure lag 0,124 s và ghost hits = 0 chỉ chứng minh hết trả về khi tìm kiếm. Kết luận về quyền xoá còn thiếu bằng chứng về segment, WAL và bản sao lưu.
 
 ## Ghi chú dùng AI
 
-Công cụ đã dùng, dùng vào việc gì, phần nào bạn tự kiểm lại bằng số đo: _(điền)_
+Công cụ đã dùng, dùng vào việc gì, phần nào bạn tự kiểm lại bằng số đo: - Antigravity (Gemini): cài môi trường, chạy lệnh đo Phần A–C và churn, giải thích lỗi.
+- Claude Code: gỡ lỗi kết nối và chế độ nguồn; chạy churn và race theo cấu hình tôi chọn; đối chiếu số trong báo cáo với results/; đưa câu hỏi gợi ý và số liệu.
+
+- Tôi đã tự kiểm lại: report 
